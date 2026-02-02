@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="utf-8">
+    <title>Experiencia VR Interactiva - Sala de Experimentos</title>
+    <script src="https://aframe.io/releases/1.5.0/aframe.min.js"></script>
+    <style>
+      body { margin: 0; }
+      #info {
+        position: fixed;
+        top: 10px;
+        left: 10px;
+        color: white;
+        font-family: Arial, sans-serif;
+        background: rgba(0, 0, 0, 0.7);
+        padding: 15px;
+        border-radius: 5px;
+        font-size: 14px;
+        z-index: 10;
+      }
+    </style>
+  </head>
+  <body>
+    <!-- INFORMACIÓN EN PANTALLA (visible en modo no-VR) -->
+    <div id="info">
+      <h3>🎮 Controles</h3>
+      <p><b>Teclado:</b> WASD = Movimiento</p>
+      <p><b>Mouse:</b> Mira alrededor</p>
+      <p><b>Clic:</b> Presiona botones</p>
+      <p><b>VR:</b> Usa laser-controls</b></p>
+    </div>
+
+    <!-- ESCENA PRINCIPAL DE A-FRAME -->
+    <a-scene>
+
+      <!-- ===================== COMPONENTES DE ENTRADA ===================== -->
+      <!-- Habilita movimiento con teclado WASD -->
+      <a-entity id="camera-rig"
+                 wasd-controls
+                 look-controls
+                 position="0 1.6 5">
+        <!-- Cámara principal del usuario -->
+        <a-camera></a-camera>
+        <!-- Raycaster para detectar clics en objetos -->
+        <a-entity cursor="rayOrigin: mouse" raycaster="objects: .clickable"></a-entity>
+      </a-entity>
+
+      <!-- ===================== AMBIENTE Y CIELO ===================== -->
+      <!-- Cielo azul claro para simular un espacio interior
+           (gradiente de arriba a abajo) -->
+      <a-sky color="#87CEEB"></a-sky>
+
+      <!-- ===================== SUELO ===================== -->
+      <!-- Plano que actúa como suelo con patrón de cuadrícula
+           La rotación -90 0 0 lo coloca horizontal bajo los pies -->
+      <a-plane id="floor"
+               position="0 0 0"
+               rotation="-90 0 0"
+               width="20"
+               height="20"
+               color="#1ABC9C"
+               shadow="cast: false; receive: true">
+      </a-plane>
+
+      <!-- ===================== PAREDES PARA CONTENER LA ESCENA ===================== -->
+      <!-- Pared trasera (fondo) -->
+      <a-plane position="0 2 -10"
+               rotation="0 0 0"
+               width="20"
+               height="4"
+               color="#34495E">
+      </a-plane>
+
+      <!-- Pared izquierda -->
+      <a-plane position="-10 2 0"
+               rotation="0 90 0"
+               width="20"
+               height="4"
+               color="#2C3E50">
+      </a-plane>
+
+      <!-- Pared derecha -->
+      <a-plane position="10 2 0"
+               rotation="0 90 0"
+               width="20"
+               height="4"
+               color="#34495E">
+      </a-plane>
+
+      <!-- ===================== ILUMINACIÓN ===================== -->
+      <!-- Luz ambiental que ilumina toda la escena uniformemente -->
+      <a-light type="ambient" color="#FFF" intensity="0.6"></a-light>
+      
+      <!-- Luz direccional como un "sol" para crear sombras y profundidad -->
+      <a-light type="directional" 
+               color="#FFF" 
+               intensity="0.8"
+               position="5 10 5"
+               shadow="cast: true">
+      </a-light>
+
+      <!-- ===================== OBJETOS DECORATIVOS ===================== -->
+      <!-- Cubo rojo en el lado izquierdo - puede cambiar de color -->
+      <a-box id="objeto-principal"
+             position="-3 1 -3"
+             width="1"
+             height="1"
+             depth="1"
+             color="#E74C3C"
+             shadow="cast: true"
+             animation="property: rotation; to: 0 360 0; dur: 4000; loop: true"
+             class="interactivo">
+      </a-box>
+
+      <!-- Esfera verde en el lado derecho - INTERACTIVA AHORA -->
+      <a-sphere id="objeto-secundario"
+                 position="4 1.5 -3"
+                 radius="0.8"
+                 color="#2ECC71"
+                 shadow="cast: true"
+                 class="interactivo">
+      </a-sphere>
+
+      <!-- ===================== ÁREA DE BOTONES INTERACTIVOS ===================== -->
+      
+      <!-- ===== PANEL IZQUIERDO - BOTONES DEL CUBO ===== -->
+      <a-text position="-6 3 -10" value="━━━ CUBO 🔴 ━━━" font-size="0.4" color="white" align="center"></a-text>
+
+      <!-- BOTÓN 1: Cambiar color del cubo -->
+      <a-box id="boton-color"
+             position="-6 2.2 -10"
+             width="1.2"
+             height="0.6"
+             depth="0.2"
+             color="#FF6B6B"
+             class="clickable">
+        <a-text position="0 0 0.15"
+                value="🎨 COLOR"
+                font-size="0.25"
+                align="center"
+                color="white">
+        </a-text>
+      </a-box>
+
+      <!-- BOTÓN 2: Mover el cubo hacia adelante -->
+      <a-box id="boton-mover"
+             position="-6 1.2 -10"
+             width="1.2"
+             height="0.6"
+             depth="0.2"
+             color="#4ECDC4"
+             class="clickable">
+        <a-text position="0 0 0.15"
+                value="▶️ MOVER"
+                font-size="0.25"
+                align="center"
+                color="white">
+        </a-text>
+      </a-box>
+
+      <!-- BOTÓN 3: Hacer girar el cubo rápidamente -->
+      <a-box id="boton-girar"
+             position="-6 0.2 -10"
+             width="1.2"
+             height="0.6"
+             depth="0.2"
+             color="#FFE66D"
+             class="clickable">
+        <a-text position="0 0 0.15"
+                value="🔄 GIRAR"
+                font-size="0.25"
+                align="center"
+                color="white">
+        </a-text>
+      </a-box>
+
+      <!-- ===== PANEL DERECHO - BOTONES DE LA ESFERA ===== -->
+      <a-text position="6 3 -10" value="━━ ESFERA 🟢 ━━" font-size="0.4" color="white" align="center"></a-text>
+
+      <!-- BOTÓN 4: Cambiar color de la esfera -->
+      <a-box id="boton-esfera-color"
+             position="6 2.2 -10"
+             width="1.2"
+             height="0.6"
+             depth="0.2"
+             color="#E8A87C"
+             class="clickable">
+        <a-text position="0 0 0.15"
+                value="🎨 COLOR"
+                font-size="0.25"
+                align="center"
+                color="white">
+        </a-text>
+      </a-box>
+
+      <!-- BOTÓN 5: Escalar la esfera -->
+      <a-box id="boton-esfera-escala"
+             position="6 1.2 -10"
+             width="1.2"
+             height="0.6"
+             depth="0.2"
+             color="#9B59B6"
+             class="clickable">
+        <a-text position="0 0 0.15"
+                value="📏 ESCALA"
+                font-size="0.25"
+                align="center"
+                color="white">
+        </a-text>
+      </a-box>
+
+      <!-- BOTÓN 6: Rotar la esfera -->
+      <a-box id="boton-esfera-rotar"
+             position="6 0.2 -10"
+             width="1.2"
+             height="0.6"
+             depth="0.2"
+             color="#E74C3C"
+             class="clickable">
+        <a-text position="0 0 0.15"
+                value="💫 ORBITA"
+                font-size="0.25"
+                align="center"
+                color="white">
+        </a-text>
+      </a-box>
+
+      <!-- ===================== MARCADORES VISUALES ===================== -->
+      <!-- Pequeña esfera que marca la posición donde pueden colocarse objetos -->
+      <a-sphere position="0 0.3 -1"
+                 radius="0.2"
+                 color="#FF00FF"
+                 opacity="0.5"
+                 shadow="cast: false">
+      </a-sphere>
+
+    </a-scene>
+
+    <!-- ===================== SCRIPTS Y LÓGICA INTERACTIVA ===================== -->
+    <script>
+      // ========== VARIABLES DE CONTROL ==========
+      let colorIndex = 0;
+      const colores = ['#E74C3C', '#3498DB', '#2ECC71', '#F39C12', '#9B59B6'];
+      let posicionActual = -3;
+      
+      // Variables para la esfera
+      let colorIndexEsfera = 0;
+      const coloresEsfera = ['#2ECC71', '#FF1493', '#FFD700', '#00CED1', '#FF6347'];
+      let escalaEsfera = 1;
+      let opacidadEsfera = 1;
+
+      // ========== ESPERAR A QUE A-FRAME ESTÉ LISTO ==========
+      setTimeout(inicializarBotones, 1000);
+
+      // ========== INICIALIZAR BOTONES ==========
+      function inicializarBotones() {
+        console.log('✅ Inicializando 6 botones...');
+        
+        // ===== BOTONES DEL CUBO =====
+        // BOTÓN 1: COLOR CUBO
+        let btn1 = document.getElementById('boton-color');
+        if (btn1) {
+          btn1.addEventListener('click', function(e) {
+            e.stopPropagation();
+            console.log('→ BOTÓN COLOR CUBO presionado');
+            cambiarColorObjeto();
+          });
+          agregarHoverEffect(btn1, '#FF6B6B');
+        }
+
+        // BOTÓN 2: MOVER CUBO
+        let btn2 = document.getElementById('boton-mover');
+        if (btn2) {
+          btn2.addEventListener('click', function(e) {
+            e.stopPropagation();
+            console.log('→ BOTÓN MOVER CUBO presionado');
+            moverObjetoAdelante();
+          });
+          agregarHoverEffect(btn2, '#4ECDC4');
+        }
+
+        // BOTÓN 3: GIRAR CUBO
+        let btn3 = document.getElementById('boton-girar');
+        if (btn3) {
+          btn3.addEventListener('click', function(e) {
+            e.stopPropagation();
+            console.log('→ BOTÓN GIRAR CUBO presionado');
+            girarRapido();
+          });
+          agregarHoverEffect(btn3, '#FFE66D');
+        }
+
+        // ===== BOTONES DE LA ESFERA =====
+        // BOTÓN 4: COLOR ESFERA
+        let btn4 = document.getElementById('boton-esfera-color');
+        if (btn4) {
+          btn4.addEventListener('click', function(e) {
+            e.stopPropagation();
+            console.log('→ BOTÓN COLOR ESFERA presionado');
+            cambiarColorEsfera();
+          });
+          agregarHoverEffect(btn4, '#E8A87C');
+        }
+
+        // BOTÓN 5: ESCALA ESFERA
+        let btn5 = document.getElementById('boton-esfera-escala');
+        if (btn5) {
+          btn5.addEventListener('click', function(e) {
+            e.stopPropagation();
+            console.log('→ BOTÓN ESCALA ESFERA presionado');
+            cambiarEscalaEsfera();
+          });
+          agregarHoverEffect(btn5, '#9B59B6');
+        }
+
+        // BOTÓN 6: ÓRBITA ESFERA
+        let btn6 = document.getElementById('boton-esfera-rotar');
+        if (btn6) {
+          btn6.addEventListener('click', function(e) {
+            e.stopPropagation();
+            console.log('→ BOTÓN ÓRBITA ESFERA presionado');
+            rotarEsferaOrbita();
+          });
+          agregarHoverEffect(btn6, '#E74C3C');
+        }
+
+        console.log('✅ Los 6 botones están listos');
+      }
+
+      // ========== FUNCIÓN AUXILIAR: HOVER EFFECT ==========
+      function agregarHoverEffect(boton, colorOriginal) {
+        boton.addEventListener('mouseenter', function() {
+          this.setAttribute('color', '#FFD700');
+        });
+        boton.addEventListener('mouseleave', function() {
+          this.setAttribute('color', colorOriginal);
+        });
+      }
+
+      // ========== FUNCIONES DEL CUBO ==========
+
+      function cambiarColorObjeto() {
+        const cubo = document.getElementById('objeto-principal');
+        if (!cubo) {
+          console.error('❌ No se encontró el cubo');
+          return;
+        }
+        
+        colorIndex = (colorIndex + 1) % colores.length;
+        const nuevoColor = colores[colorIndex];
+        
+        cubo.setAttribute('color', nuevoColor);
+        
+        // Animación de escala
+        cubo.removeAttribute('animation__color');
+        cubo.setAttribute('animation__color', 
+          'property: scale; from: 1 1 1; to: 1.2 1.2 1.2; dur: 300; dir: alternate; easing: easeInOutQuad');
+        
+        console.log('  ✓ Cubo: color cambiado a', nuevoColor);
+      }
+
+      function moverObjetoAdelante() {
+        const cubo = document.getElementById('objeto-principal');
+        if (!cubo) {
+          console.error('❌ No se encontró el cubo');
+          return;
+        }
+        
+        posicionActual -= 1.5;
+        
+        if (posicionActual < -9) {
+          posicionActual = -3;
+        }
+        
+        cubo.removeAttribute('animation__move');
+        setTimeout(() => {
+          cubo.setAttribute('animation__move',
+            'property: position; to: -3 1 ' + posicionActual + '; dur: 600; easing: easeOutQuad');
+        }, 50);
+        
+        console.log('  ✓ Cubo: movido a posición Z', posicionActual);
+      }
+
+      function girarRapido() {
+        const cubo = document.getElementById('objeto-principal');
+        if (!cubo) {
+          console.error('❌ No se encontró el cubo');
+          return;
+        }
+        
+        cubo.removeAttribute('animation__spin');
+        
+        setTimeout(() => {
+          cubo.setAttribute('animation__spin',
+            'property: rotation; to: 0 360 0; dur: 800; easing: easeInOutQuad; loop: false');
+          console.log('  ✓ Cubo: girando');
+        }, 50);
+      }
+
+      // ========== FUNCIONES DE LA ESFERA ==========
+
+      function cambiarColorEsfera() {
+        const esfera = document.getElementById('objeto-secundario');
+        if (!esfera) {
+          console.error('❌ No se encontró la esfera');
+          return;
+        }
+        
+        colorIndexEsfera = (colorIndexEsfera + 1) % coloresEsfera.length;
+        const nuevoColor = coloresEsfera[colorIndexEsfera];
+        
+        esfera.setAttribute('color', nuevoColor);
+        
+        esfera.removeAttribute('animation__color-esfera');
+        esfera.setAttribute('animation__color-esfera', 
+          'property: scale; from: 0.8 0.8 0.8; to: 1.0 1.0 1.0; dur: 300; dir: alternate; easing: easeInOutQuad');
+        
+        console.log('  ✓ Esfera: color cambiado a', nuevoColor);
+      }
+
+      function cambiarEscalaEsfera() {
+        const esfera = document.getElementById('objeto-secundario');
+        if (!esfera) {
+          console.error('❌ No se encontró la esfera');
+          return;
+        }
+        
+        escalaEsfera = escalaEsfera === 0.6 ? 0.8 : escalaEsfera === 0.8 ? 1.2 : 0.6;
+        const nuevoRadio = 0.8 * escalaEsfera;
+        
+        esfera.removeAttribute('animation__escala');
+        esfera.setAttribute('animation__escala',
+          'property: radius; to: ' + nuevoRadio + '; dur: 500; easing: easeInOutQuad');
+        
+        console.log('  ✓ Esfera: escala cambiada a', escalaEsfera, '(radio:', nuevoRadio + ')');
+      }
+
+      function rotarEsferaOrbita() {
+        const esfera = document.getElementById('objeto-secundario');
+        if (!esfera) {
+          console.error('❌ No se encontró la esfera');
+          return;
+        }
+        
+        // Cambiar entre visible e invisible
+        opacidadEsfera = opacidadEsfera === 1 ? 0.3 : 1;
+        
+        esfera.removeAttribute('animation__orbita');
+        esfera.setAttribute('animation__orbita',
+          'property: opacity; to: ' + opacidadEsfera + '; dur: 600; easing: easeInOutQuad');
+        
+        const estado = opacidadEsfera === 1 ? 'visible' : 'semi-transparente';
+        console.log('  ✓ Esfera: ' + estado);
+      }
+
+      console.log('%c╔════════════════════════════════════════╗', 'color: #00FF00; font-family: monospace;');
+      console.log('%c║   ESCENA VR INTERACTIVA - 6 BOTONES   ║', 'color: #00FF00; font-family: monospace;');
+      console.log('%c╚════════════════════════════════════════╝', 'color: #00FF00; font-family: monospace;');
+      console.log('%c🔴 CUBO (izquierda):', 'color: #FF6B6B; font-weight: bold;');
+      console.log('  🎨 Botón COLOR → Cambia de color');
+      console.log('  ▶️ Botón MOVER → Se desplaza adelante');
+      console.log('  🔄 Botón GIRAR → Rotación completa');
+      console.log('%c🟢 ESFERA (derecha):', 'color: #2ECC71; font-weight: bold;');
+      console.log('  🎨 Botón COLOR → Cambia de color');
+      console.log('  📏 Botón ESCALA → Aumenta/disminuye tamaño');
+      console.log('  👁️ Botón TRANSPARENCIA → Desaparece/aparece');
+      console.log('%c⌨️  CONTROLES: WASD + Mouse', 'color: #87CEEB; font-weight: bold;');
+
+    </script>
+
+  </body>
+</html>
